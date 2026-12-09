@@ -1,0 +1,159 @@
+openapi: 3.0.1
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+tags:
+- name: Employees
+  description: API Restfull para gestion de empleados
+paths:
+  /employees:
+    get:
+      tags:
+      - Employees
+      summary: Listar todos los empleados
+      operationId: getAllEmployees
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Empleado'
+    put:
+      tags:
+      - Employees
+      summary: Actualización de empleados
+      operationId: updateEmployees
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Empleado'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Empleado'
+    post:
+      tags:
+      - Employees
+      summary: Dar de alta uno o mas empleados
+      operationId: createEmployees
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Empleado'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Empleado'
+  /employees/{id}:
+    get:
+      tags:
+      - Employees
+      summary: Obtener un empleado por su ID
+      operationId: getEmployeeById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Empleado'
+    delete:
+      tags:
+      - Employees
+      summary: Eliminar un empleado por su ID
+      operationId: deleteEmployee
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+  /employees/search:
+    get:
+      tags:
+      - Employees
+      summary: Buscar empleados por el nombre
+      operationId: searchEmpleados
+      parameters:
+      - name: name
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Empleado'
+components:
+  schemas:
+    Empleado:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        primerNombre:
+          type: string
+        segundoNombre:
+          type: string
+        apellidoPaterno:
+          type: string
+        apellidoMaterno:
+          type: string
+        edad:
+          type: integer
+          format: int32
+        sexo:
+          type: string
+        fechaNacimiento:
+          pattern: dd-MM-yyyy
+          type: string
+          example: 09-12-2026
+        puesto:
+          type: string
+        fechaAlta:
+          type: string
+          format: date-time
+          readOnly: true
+        activo:
+          type: boolean
