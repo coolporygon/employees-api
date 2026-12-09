@@ -11,6 +11,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static com.iv.employees_api.util.AppConstants.EMPLOYEE_CB_NAME;
+
 @Service
 public class EmpleadoService {
 
@@ -21,28 +24,28 @@ public class EmpleadoService {
         this.repository = repository;
     }
 
-    @CircuitBreaker(name = "employeeService")
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
     @Transactional(readOnly = true)
     public List<Empleado> findAll() {
         log.info("Fetching all employees");
         return repository.findAll();
     }
 
-    @CircuitBreaker(name = "employeeService")
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
     @Transactional(readOnly = true)
     public Empleado findById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encotrado con el ID: "  + id));
     }
 
-    @CircuitBreaker(name = "employeeService")
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
     @Transactional
     public List<Empleado> saveAll(List<Empleado> empleados){
         log.info("saving {} employee(s)", empleados.size());
         return repository.saveAll(empleados);
     }
 
-    @CircuitBreaker(name = "employeeService")
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
     @Transactional
     public Empleado update(Long id, Empleado details){
         log.info("Updating employee with ID: {}", id);
@@ -61,7 +64,7 @@ public class EmpleadoService {
         return repository.save(existing);
     }
 
-    @CircuitBreaker(name = "employeeService")
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
     @Transactional
     public void delete(Long id){
         log.info("Deleting employee/empleado with ID: {}", id);
@@ -69,11 +72,25 @@ public class EmpleadoService {
         repository.delete(existing);
     }
 
-    @CircuitBreaker(name = "employeeService")
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
     @Transactional
     public List<Empleado> searchByName(String name){
         log.info("Searching employee by name: {}", name);
         return repository.searchByName(name);
+    }
+
+    @CircuitBreaker(name = EMPLOYEE_CB_NAME)
+    @Transactional
+    public List<Empleado> updateAll(List<Empleado> empleadosDetails) {
+        log.info("Updating {} employee(s)", empleadosDetails.size());
+        return empleadosDetails.stream()
+                .map(details -> {
+                    if (details.getId() == null) {
+                        throw new IllegalArgumentException("El ID del empleado es obligatorio para actualizar");
+                    }
+                    return update(details.getId(), details);
+                })
+                .toList();
     }
 
 }

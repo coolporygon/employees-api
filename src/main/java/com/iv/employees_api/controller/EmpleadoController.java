@@ -13,6 +13,8 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
+import static com.iv.employees_api.util.AppConstants.NO_EMPLOYEES_MSG;
+
 @RestController
 @RequestMapping("/employees")
 @Validated
@@ -40,15 +42,14 @@ public class EmpleadoController {
     @PostMapping
     @Operation(summary = "Dar de alta uno o mas empleados")
     public ResponseEntity<List<Empleado>> createEmployees(
-            @RequestBody @NotEmpty(message = "Almenos un epleado debe ser proporcionado") List<@Valid Empleado> empleados){
+            @RequestBody @NotEmpty(message = NO_EMPLOYEES_MSG) List<@Valid Empleado> empleados){
         return ResponseEntity.status(HttpStatus.CREATED).body(empleadoService.saveAll(empleados));
     }
 
-    // adapt for more than one employee
-    @PutMapping("/{id}")
-    @Operation(summary = "Actualización de empleado")
-    public ResponseEntity<Empleado> updateEmployee(@PathVariable Long id, @RequestBody Empleado empleado){
-        return ResponseEntity.ok(empleadoService.update(id, empleado));
+    @PutMapping
+    @Operation(summary = "Actualización de empleados")
+    public ResponseEntity<List<Empleado>> updateEmployees(@RequestBody @NotEmpty(message = NO_EMPLOYEES_MSG) List<Empleado> empleados){
+        return ResponseEntity.ok(empleadoService.updateAll( empleados));
     }
 
     @DeleteMapping("/{id}")
